@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DECIBELES – Vista previa</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .preview-page { min-height: 100vh; padding: 28px 20px 80px; background: var(--bg); }
+    .preview-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+      max-width: 1400px; margin-left: auto; margin-right: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-page">
+    <div class="preview-header">
+      <div>
+        <a href="javascript:history.back()" class="back-link" style="margin-bottom:4px">&#8592; Volver</a>
+        <div style="font-size:1rem;font-weight:700;color:var(--text)">{{ filename }}</div>
+        <div style="font-size:.78rem;color:var(--text-muted)">Primeras 50 filas</div>
+      </div>
+      <a href="{{ url_for('download', filepath_encoded=filepath) }}" class="btn btn-success">
+        &#8595; Descargar
+      </a>
+    </div>
+
+    <div style="max-width:1400px;margin:0 auto">
+      <div class="preview-wrapper">
+        {{ tables | safe }}
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">Desarrollado por <strong>Diguar Mena</strong></footer>
+</body>
+</html>

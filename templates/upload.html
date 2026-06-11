@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DECIBELES – Subir archivos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page">
+    <div class="brand">
+      <div class="brand-logo">DECIBELES</div>
+      <div class="brand-sub">Data Cleaner &nbsp;·&nbsp; Sistema de Depuración</div>
+    </div>
+
+    <div class="card card-wide">
+      <a href="{{ url_for('logout') }}" class="back-link">&#8592; Cerrar sesión</a>
+
+      <div class="card-title">Procesar archivos Excel</div>
+
+      <div class="mode-tabs">
+        <div class="mode-tab active" id="tab-files" onclick="setMode('files')">&#128196; Archivos</div>
+        <div class="mode-tab" id="tab-folder" onclick="setMode('folder')">&#128193; Carpeta completa</div>
+      </div>
+
+      <form method="POST" enctype="multipart/form-data" id="upload-form">
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" name="files" id="file-input" multiple accept=".xlsx,.xls">
+          <div class="drop-icon">&#128196;</div>
+          <div class="drop-title" id="drop-title">Arrastra archivos aquí o haz clic</div>
+          <div class="drop-sub">.xlsx · .xls · puedes seleccionar varios a la vez</div>
+        </div>
+
+        <div class="file-list" id="file-list"></div>
+
+        <div style="margin-top:22px">
+          <button class="btn btn-primary btn-full" type="submit" id="submit-btn" disabled>
+            &#9881; Procesar archivos
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">Desarrollado por <strong>Diguar Mena</strong></footer>
+
+  <script>
+    var mode = 'files';
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById('tab-files').classList.toggle('active', m === 'files');
+      document.getElementById('tab-folder').classList.toggle('active', m === 'folder');
+      var input = document.getElementById('file-input');
+      if (m === 'folder') {
+        input.setAttribute('webkitdirectory', '');
+        input.setAttribute('directory', '');
+        input.removeAttribute('multiple');
+        document.getElementById('drop-title').textContent = 'Haz clic para seleccionar una carpeta';
+        document.querySelector('.drop-sub').textContent = 'Se procesarán todos los .xlsx y .xls de la carpeta';
+      } else {
+        input.removeAttribute('webkitdirectory');
+        input.removeAttribute('directory');
+        input.setAttribute('multiple', '');
+        document.getElementById('drop-title').textContent = 'Arrastra archivos aquí o haz clic';
+        document.querySelector('.drop-sub').textContent = '.xlsx · .xls · puedes seleccionar varios a la vez';
+      }
+      clearFiles();
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    function clearFiles() {
+      document.getElementById('file-list').innerHTML = '';
+      document.getElementById('submit-btn').disabled = true;
+    }
+
+    function renderFiles(files) {
+      var list = document.getElementById('file-list');
+      list.innerHTML = '';
+      var valid = Array.from(files).filter(function(f) { return f.name.match(/\.(xlsx|xls)$/i); });
+      if (!valid.length) { clearFiles(); return; }
+      valid.slice(0, 20).forEach(function(f) {
+        var item = document.createElement('div');
+        item.className = 'file-item';
+        item.innerHTML = '<span style="font-size:1.1rem">&#128196;</span>'
+          + '<span class="file-item-name">' + f.name + '</span>'
+          + '<span class="file-item-size">' + formatSize(f.size) + '</span>';
+        list.appendChild(item);
+      });
+      if (valid.length > 20) {
+        var more = document.createElement('div');
+        more.style.cssText = 'font-size:.8rem;color:var(--text-muted);padding:4px 12px;';
+        more.textContent = '… y ' + (valid.length - 20) + ' archivos más';
+        list.appendChild(more);
+      }
+      var btn = document.getElementById('submit-btn');
+      btn.disabled = false;
+      btn.textContent = '⚙ Procesar ' + valid.length + ' archivo' + (valid.length > 1 ? 's' : '');
+    }
+
+    document.getElementById('file-input').addEventListener('change', function() { renderFiles(this.files); });
+
+    var dz = document.getElementById('drop-zone');
+    dz.addEventListener('dragover', function(e) { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', function() { dz.classList.remove('dragover'); });
+    dz.addEventListener('drop', function(e) {
+      e.preventDefault(); dz.classList.remove('dragover');
+      document.getElementById('file-input').files = e.dataTransfer.files;
+      renderFiles(e.dataTransfer.files);
+    });
+
+    document.getElementById('upload-form').addEventListener('submit', function() {
+      var btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Enviando…';
+    });
+  </script>
+</body>
+</html>

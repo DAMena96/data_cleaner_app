@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DECIBELES – Resultados</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page" style="justify-content:flex-start;padding-top:40px">
+    <div class="brand">
+      <div class="brand-logo">DECIBELES</div>
+      <div class="brand-sub">Data Cleaner &nbsp;·&nbsp; Sistema de Depuración</div>
+    </div>
+
+    <div class="card card-wide">
+      <a href="{{ url_for('upload_file') }}" class="back-link">&#8592; Procesar más archivos</a>
+
+      <div class="card-title">Resultados del procesamiento</div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" style="color:var(--success)">{{ results|length }}</div>
+          <div class="stat-lbl">Procesados</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:var(--error)">{{ errors|length }}</div>
+          <div class="stat-lbl">Con error</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">{{ (results|length) + (errors|length) }}</div>
+          <div class="stat-lbl">Total</div>
+        </div>
+      </div>
+
+      {% if results %}
+        <div class="section-title">Archivos listos para descargar</div>
+        <div class="result-list">
+          {% for r in results %}
+            <div class="result-item">
+              <div class="result-icon">&#128196;</div>
+              <div class="result-info">
+                <div class="result-name">{{ r.original_name }}</div>
+              </div>
+              <div class="result-actions">
+                <a href="{{ url_for('preview', filepath_encoded=r.output_path) }}" class="btn btn-secondary btn-sm">
+                  &#128065; Ver
+                </a>
+                <a href="{{ url_for('download', filepath_encoded=r.output_path) }}" class="btn btn-success btn-sm">
+                  &#8595; Descargar
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if errors %}
+        <div class="divider"></div>
+        <div class="section-title" style="color:var(--error)">Archivos con error</div>
+        <div class="result-list">
+          {% for e in errors %}
+            <div class="error-item">
+              <div style="font-size:1.3rem">&#9888;</div>
+              <div>
+                <div class="error-item-file">{{ e.file }}</div>
+                <div class="error-item-msg">{{ e.error[:220] }}{% if e.error|length > 220 %}…{% endif %}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if not results and not errors %}
+        <p style="text-align:center;color:var(--text-muted);padding:24px 0">No se procesó ningún archivo.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <footer class="footer">Desarrollado por <strong>Diguar Mena</strong></footer>
+</body>
+</html>

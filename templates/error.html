@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DECIBELES – Error</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page">
+    <div class="brand">
+      <div class="brand-logo">DECIBELES</div>
+      <div class="brand-sub">Data Cleaner &nbsp;·&nbsp; Sistema de Depuración</div>
+    </div>
+
+    <div class="card">
+      <div class="error-icon">&#9888;&#65039;</div>
+      <div class="error-title">Ocurrió un error</div>
+      <div class="error-msg">{{ error_message }}</div>
+      <div style="display:flex;gap:10px">
+        <a href="javascript:history.back()" class="btn btn-secondary" style="flex:1">&#8592; Volver</a>
+        <a href="{{ url_for('upload_file') }}" class="btn btn-primary" style="flex:1">&#8962; Inicio</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">Desarrollado por <strong>Diguar Mena</strong></footer>
+</body>
+</html>

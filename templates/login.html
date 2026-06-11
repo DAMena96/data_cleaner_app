@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DECIBELES – Acceso</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page">
+    <div class="brand">
+      <div class="brand-logo">DECIBELES</div>
+      <div class="brand-sub">Data Cleaner &nbsp;·&nbsp; Sistema de Depuración</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Iniciar sesión</div>
+
+      {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label">Usuario</label>
+          <input class="form-input" type="text" name="username" required autocomplete="username" placeholder="nombre de usuario">
+        </div>
+        <div class="form-group" style="margin-bottom:24px">
+          <label class="form-label">Contraseña</label>
+          <input class="form-input" type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary btn-full" type="submit">Ingresar</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">Desarrollado por <strong>Diguar Mena</strong></footer>
+</body>
+</html>

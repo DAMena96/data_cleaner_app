@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DECIBELES – Procesando…</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="page">
+    <div class="brand">
+      <div class="brand-logo">DECIBELES</div>
+      <div class="brand-sub">Data Cleaner &nbsp;·&nbsp; Sistema de Depuración</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="text-align:center">Procesando archivos</div>
+
+      <div class="spinner"></div>
+
+      <div id="current-file" style="text-align:center;font-size:.88rem;color:var(--accent);margin-bottom:4px;min-height:1.4em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600"></div>
+      <div id="substep" style="text-align:center;font-size:.8rem;color:var(--text-muted);margin-bottom:14px;min-height:1.2em"></div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="bar" style="width:2%"></div>
+        </div>
+        <div class="progress-label">
+          <span id="label-left">Archivo 0 de 0</span>
+          <span id="label-right">—</span>
+        </div>
+      </div>
+
+      <p style="font-size:.8rem;color:var(--text-muted);text-align:center;margin-top:16px">
+        Por favor espera. No cierres esta ventana.<br>
+        El procesamiento puede tardar varios minutos por archivo.
+      </p>
+    </div>
+  </div>
+
+  <footer class="footer">Desarrollado por <strong>Diguar Mena</strong></footer>
+
+  <script>
+    var resultsUrl = "{{ url_for('results', job_id=job_id) }}";
+    var statusUrl  = "{{ url_for('progress_status', job_id=job_id) }}";
+
+    function poll() {
+      fetch(statusUrl)
+        .then(function(r){ return r.json(); })
+        .then(function(data) {
+          if (data.status === 'not_found') return;
+
+          var pct = data.percent || 2;
+          document.getElementById('bar').style.width = pct + '%';
+          document.getElementById('label-right').textContent = pct + '%';
+          document.getElementById('label-left').textContent =
+            'Archivo ' + (data.files_done || 0) + ' de ' + (data.files_total || 1);
+          if (data.current_file)
+            document.getElementById('current-file').textContent = data.current_file;
+          if (data.substep)
+            document.getElementById('substep').textContent = data.substep;
+
+          if (data.status === 'done') {
+            document.getElementById('bar').style.width = '100%';
+            document.getElementById('label-right').textContent = '100%';
+            document.getElementById('substep').textContent = '¡Listo!';
+            setTimeout(function(){ window.location.href = resultsUrl; }, 500);
+            return;
+          }
+          setTimeout(poll, 1000);
+        })
+        .catch(function(){ setTimeout(poll, 2000); });
+    }
+    poll();
+  </script>
+</body>
+</html>
